@@ -268,7 +268,7 @@ Docker must be running: the `@SpringBootTest` context test uses the Docker Compo
 
 - There is no maximum amount for a credit yet.
 - No endpoint for creating accounts or viewing transaction history (not required by the assignment); the demo accounts are seeded.
-- Database unique constraint violations are not actually handled as a `409 Conflict` response, even though this README describes it.
+- Add a `@ExceptionHandler(DataIntegrityViolationException.class)` to `GlobalExceptionHandler` that returns `409 Conflict`. Right now, when two simultaneous first credits in a new currency hit the unique constraint on `(account_id, currency_code)`, nothing catches the error and the client gets a `500` instead of the `409` described in section 7.
 - A currency exchange can deadlock when two concurrent requests exchange in opposite directions; locking both balances in a fixed order would prevent this.
 - The case of the first balance being created concurrently has not been verified with a test against a real database.
 - There are no integration tests with PostgreSQL and Testcontainers.
