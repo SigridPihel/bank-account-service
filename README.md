@@ -268,5 +268,13 @@ Docker must be running: the `@SpringBootTest` context test uses the Docker Compo
 
 - There is no maximum amount for a credit yet.
 - No endpoint for creating accounts or viewing transaction history (not required by the assignment); the demo accounts are seeded.
-- Integration tests against a real PostgreSQL (e.g. Testcontainers) would cover locking and database constraints, which the mocked unit tests cannot.
-- Locking both balances of an exchange in a fixed order would remove the rare deadlock case.
+- Database unique constraint violations are not actually handled as a `409 Conflict` response, even though this README describes it.
+- A currency exchange can deadlock when two concurrent requests exchange in opposite directions; locking both balances in a fixed order would prevent this.
+- The case of the first balance being created concurrently has not been verified with a test against a real database.
+- There are no integration tests with PostgreSQL and Testcontainers.
+- The external system is called before all business preconditions are checked. For example, for a non-existent account the external service can cause a `503`, although `404` would be the more appropriate response.
+- The `ExternalLoggingException` message always refers to a debit, even though the same exception is also used for currency exchange.
+- Entity column and relationship names rely too much on Hibernate's default naming conventions.
+- Some places contain redundant or wildcard imports.
+- Currency validation checks the length, but not explicitly the allowed values.
+- The tests cover the business logic well with mocks, but do not prove that locking, rollback and database constraints actually work.
